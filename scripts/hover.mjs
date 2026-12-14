@@ -1,0 +1,23 @@
+// Capture l'état survolé des boutons de l'ouverture (à mi-course et à la fin)
+import { createRequire } from "module";
+const require = createRequire("C:/Users/chris/Downloads/Projects/Pigier/react_preview/package.json");
+const puppeteer = require("puppeteer-core");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const browser = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: "new" });
+const page = await browser.newPage();
+await page.setViewport({ width: 1440, height: 900 });
+await page.goto("http://localhost:5192/", { waitUntil: "networkidle0" });
+await sleep(2800);
+const clip = { x: 40, y: 470, width: 380, height: 90 };
+await page.screenshot({ path: "shots/btn_rest.png", clip });
+await page.hover(".hero__actions .btn--orange"); await sleep(140);
+await page.screenshot({ path: "shots/btn_mid.png", clip });
+await sleep(500);
+await page.screenshot({ path: "shots/btn_orange.png", clip });
+await page.hover(".hero__actions .btn--contour-clair"); await sleep(600);
+await page.screenshot({ path: "shots/btn_contour.png", clip });
+await page.hover(".header__cta"); await sleep(600);
+await page.screenshot({ path: "shots/btn_header.png", clip: { x: 1180, y: 10, width: 240, height: 70 } });
+await page.mouse.move(700, 300); await sleep(600);
+await page.screenshot({ path: "shots/zoom_title.png", clip: { x: 980, y: 600, width: 400, height: 240 } });
+await browser.close();

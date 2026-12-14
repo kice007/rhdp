@@ -1,0 +1,20 @@
+import { createRequire } from "module";
+const require = createRequire("C:/Users/chris/Downloads/Projects/Pigier/react_preview/package.json");
+const puppeteer = require("puppeteer-core");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const browser = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: "new" });
+const page = await browser.newPage();
+await page.setViewport({ width: 1440, height: 900 });
+await page.goto("http://localhost:5192/", { waitUntil: "networkidle0" });
+const top = await page.$eval(".figures", (e) => e.getBoundingClientRect().top + scrollY);
+for (let y = 0; y <= top + 400; y += 250) { await page.evaluate((y) => scrollTo(0, y), y); await sleep(60); }
+await page.evaluate((y) => scrollTo(0, y - 40), top); await sleep(2600);
+await page.addStyleTag({ content: ".header{display:none!important}" });
+const box = async (s) => page.$eval(s, (e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y + scrollY, width: b.width, height: b.height }; });
+const fig = await box(".figures");
+await page.hover(".figure:nth-child(2)"); await sleep(600);
+await page.screenshot({ path: "shots/bilan_h1.png", clip: fig });
+const th = await box(".themes");
+await page.hover(".theme:nth-child(2) .theme__text"); await sleep(700);
+await page.screenshot({ path: "shots/bilan_h2.png", clip: th });
+await browser.close();

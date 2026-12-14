@@ -1,0 +1,13 @@
+import { createRequire } from "module";
+const require = createRequire("C:/Users/chris/Downloads/Projects/Pigier/react_preview/package.json");
+const puppeteer = require("puppeteer-core");
+const browser = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: "new" });
+const page = await browser.newPage();
+await page.setViewport({ width: 1440, height: 900 });
+await page.goto("http://localhost:5192/", { waitUntil: "networkidle0" });
+await new Promise((r) => setTimeout(r, 2500));
+await page.hover(".hero__actions .btn--orange");
+await new Promise((r) => setTimeout(r, 900));
+await page.screenshot({ path: "shots/btn_orange2.png", clip: { x: 40, y: 470, width: 380, height: 90 } });
+console.log(await page.$eval(".hero__actions .btn--orange", (b) => { const c = getComputedStyle(b); return [c.backgroundColor, c.borderColor, c.color, c.transitionProperty, c.transitionDelay].join(" | "); }));
+await browser.close();

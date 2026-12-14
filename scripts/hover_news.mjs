@@ -1,0 +1,20 @@
+import { createRequire } from "module";
+const require = createRequire("C:/Users/chris/Downloads/Projects/Pigier/react_preview/package.json");
+const puppeteer = require("puppeteer-core");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const browser = await puppeteer.launch({ executablePath: "C:/Program Files/Google/Chrome/Application/chrome.exe", headless: "new" });
+const page = await browser.newPage();
+await page.setViewport({ width: 1440, height: 900 });
+await page.goto("http://localhost:5192/", { waitUntil: "networkidle0" });
+const top = await page.$eval(".news", (e) => e.getBoundingClientRect().top + scrollY);
+for (let y = 0; y <= top; y += 250) { await page.evaluate((y) => scrollTo(0, y), y); await sleep(60); }
+await page.evaluate((y) => scrollTo(0, y - 40), top); await sleep(2200);
+await page.addStyleTag({ content: ".header{display:none!important}" });
+const r = await page.$eval(".news", (e) => { const b = e.getBoundingClientRect(); return { x: b.x, y: b.y + scrollY, width: b.width, height: b.height }; });
+await page.hover(".news__main-sum"); await sleep(700);
+await page.screenshot({ path: "shots/news_hover_main.png", clip: r });
+await page.hover(".news__item:nth-child(2) .meta"); await sleep(700);
+await page.screenshot({ path: "shots/news_hover_side.png", clip: r });
+await page.hover(".news__press"); await sleep(500);
+await page.screenshot({ path: "shots/news_hover_press.png", clip: { ...r, x: r.x + 600, y: r.y + 470, width: 600, height: 90 } });
+await browser.close();
